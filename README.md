@@ -1,10 +1,25 @@
 # FileSure Company Search
 
-A responsive, client-side company directory search built with React and Vite. Its only company-record source is the supplied sample CSV; the app does not fetch or imply access to official MCA records.
+A responsive client-side search application for a directory of 600 fictional Indian companies. The supplied CSV is the single source of company records. This is sample data and is not represented as official MCA data.
+
+## Features
+
+- Search current and former company names and company identification numbers (CINs).
+- Case- and whitespace-insensitive matching, multi-term search, typo-tolerant name matching, and practical match highlighting.
+- Separate exact and partial CIN matching, relevance ranking, state/status filters, sorting, and pagination.
+- Company cards with the dataset's company name, CIN, state, status, incorporation date, paid-up capital, and former name when present.
+- Initial, no-results, loading, error, and retry states.
+
+## Technology stack
+
+- React 18 and JavaScript, bundled with Vite 6.
+- Fuse.js for fuzzy name search and PapaParse for CSV parsing.
+- Lucide React icons and responsive plain CSS.
+- Vitest, jsdom, and React Testing Library for tests.
 
 ## Requirements
 
-- Node.js 22.22 or newer (or Node.js 24.15 or newer)
+- Node.js 22.22.2+, 24.15+, or 26+ (required by the current jsdom test environment)
 - npm
 
 ## Run locally
@@ -37,7 +52,7 @@ The original `companies.csv` remains at the project root, and the byte-for-byte 
 ## Search behavior and trade-offs
 
 - Search is case- and whitespace-insensitive. It searches current and former names, and supports multi-term partial name matches.
-- CINs are normalized independently of names: exact CIN, then CIN substring, then exact names, partial names, and Fuse.js fuzzy name matches. Queries containing digits do not fall through to fuzzy company names, avoiding unrelated CIN results. Partial CIN matching starts at four normalized characters to reduce accidental matches.
+- CINs are normalized and matched independently of fuzzy name search. Ranking is exact CIN, exact name, partial CIN, partial name, then fuzzy name matches. Queries containing digits do not fall through to fuzzy name matches. Partial CIN matching starts at four normalized characters to reduce accidental matches.
 - Fuse.js weights the current name more heavily than the old name and uses a conservative threshold. Search only returns matches rather than fabricating fallback suggestions.
 - State and status are applied before search results are ranked; both filters can be combined. Results are paginated in groups of ten.
 - Repeated company names are preserved because the supplied records are distinct; company numbers are used as stable keys and duplicate results are removed by company number.
@@ -45,7 +60,7 @@ The original `companies.csv` remains at the project root, and the byte-for-byte 
 
 ## Dataset
 
-`companies.csv` is treated as the source of truth. Blank former names remain blank and are not displayed. The interface labels these records as sample data and does not present them as official MCA data. Invalid/missing columns and CSV parsing errors produce a visible load error with a retry action.
+`companies.csv` is treated as the source of truth. It contains 600 records with these columns: `company_number`, `name`, `old_name`, `state`, `incorporated`, `status`, and `paid_up_capital_inr`. Blank former names remain blank and are not displayed. Values are loaded client-side from the CSV; the app has no backend and does not present the records as official MCA data. Invalid/missing columns and CSV parsing errors produce a visible load error with a retry action. The static, browser-loaded approach is suited to this small sample; a larger or frequently updated directory would need server-side search and pagination.
 
 ## Tests
 
@@ -53,9 +68,12 @@ Vitest and React Testing Library cover exact, fuzzy, former-name, exact/partial 
 
 ```powershell
 npm test
+npm run build
 ```
 
 ## Static deployment
+
+The application is deployed on Vercel. **Live application:** [https://filesure-company-search-rust.vercel.app/](https://filesure-company-search-rust.vercel.app/)
 
 ### Vercel
 
@@ -70,4 +88,6 @@ npm test
 2. Set **Build command** to `npm run build` and **Publish directory** to `dist`.
 3. Deploy. No server, environment variables, or database are required.
 
-No deployment has been performed by this project setup.
+## AI conversation exports
+
+Only original, unaltered AI conversation exports belong in [`ai-chats/`](./ai-chats/). Follow its [export instructions](./ai-chats/README.md) and use the [conversation index template](./ai-chats/INDEX.md). Do not fabricate or reconstruct transcripts, and record public share links only after testing them.
